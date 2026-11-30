@@ -103,8 +103,6 @@ groups:
       - ether_ip
       - FINS
       - digitelMpc
-      - lakeshore336
-      - lakeshore340
       - mks937a
       - mks937b
       - oxCryo
