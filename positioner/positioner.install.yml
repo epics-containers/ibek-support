@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../_scripts/support_install_variables.json
 
 module: positioner
+# On a version bump, regenerate the *.req files from the new templates:
+#   builder2ibek autosave --out-folder positioner <checkout>/positionerApp/Db/*.template
 version: 2024.10.1
 
 organization: https://github.com/diamondlightsource
