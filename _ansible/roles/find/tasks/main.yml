@@ -1,5 +1,9 @@
 # discover in which ibek-support* folder the module is defined and apply
 # the support variables from ibek-support*/<module>/<module>.install.yml
+#
+# A name found in no ibek-support* folder may instead be a runtime StreamDevice
+# pattern in ibek-runtime-streamdevice/<module>. That sets is_pattern, and
+# ibek_support_folder is the pattern folder, which has no install.yml.
 - name: Config block
   tags: [always]
   block:
@@ -8,19 +12,37 @@
       ansible.builtin.shell: ls -d {{ all_root }}/ibek-support*/{{ module }}
       register: module_exists
       changed_when: false
+      failed_when: false
+
+    - name: Look for a runtime pattern {{ module }}
+      ansible.builtin.stat:
+        path: "{{ all_root }}/ibek-runtime-streamdevice/{{ module }}"
+      register: pattern_exists
+
+    # a module in ibek-support* always wins over a pattern of the same name
+    - name: Decide if this is a runtime pattern - {{ module }}
+      ansible.builtin.set_fact:
+        is_pattern: "{{ module_exists.stdout_lines | length == 0 and pattern_exists.stat.isdir | default(false) }}"
 
     - name: Make sure it was found
       ansible.builtin.fail:
-        msg: Module {{ module }} not found (or duplicated) in ibek-support* folders
-      when: module_exists.stdout_lines | length != 1
+        msg: >-
+          Module {{ module }} not found (or duplicated) in ibek-support* folders,
+          and not found in ibek-runtime-streamdevice
+      when: not is_pattern and module_exists.stdout_lines | length != 1
 
     - name: Set the correct ibek-support folder
       ansible.builtin.set_fact:
-        ibek_support_folder: "{{ module_exists.stdout_lines[0] }}"
+        ibek_support_folder: "{{ pattern_exists.stat.path if is_pattern else module_exists.stdout_lines[0] }}"
 
     - name: Report the ibek-support folder
       ansible.builtin.debug:
         msg: "ibek_support_folder: {{ ibek_support_folder }}"
+
+- name: Install vars block
+  tags: [always]
+  when: not is_pattern
+  block:
 
     - name: Ensure root vars folder exists
       ansible.builtin.file:

@@ -1,0 +1,52 @@
+# A role to link a runtime StreamDevice pattern from ibek-runtime-streamdevice
+# into an epics-containers image. Nothing is cloned or built: the links point
+# into the pattern folder, so in a devcontainer they resolve to the mounted
+# checkout and edits there change the IOC directly.
+#
+# The folder link puts the pattern's db/ on msi's ${SUPPORT}/*/db include path,
+# and ibek runtime generate-autosave finds its *.req files through it.
+- name: Pattern block
+  tags: [runtime]
+  block:
+
+    - name: Ensure destination folders exist
+      ansible.builtin.file:
+        dest: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ support_folder }}"
+        - "{{ ibek_defs_folder }}"
+        - "{{ pvi_defs_folder }}"
+        - "{{ protocol_folder }}"
+
+    - name: Link the pattern folder for {{ module }}
+      ansible.builtin.file:
+        src: "{{ ibek_support_folder }}"
+        dest: "{{ support_folder }}/{{ module }}"
+        state: link
+
+    - name: Link ibek defs files for {{ module }}
+      ansible.builtin.file:
+        src: "{{ item }}"
+        dest: "{{ ibek_defs_folder }}/{{ item | basename }}"
+        state: link
+      with_fileglob:
+        - "{{ ibek_support_folder }}/*.ibek.support.yaml"
+
+    - name: Link pvi device files for {{ module }}
+      ansible.builtin.file:
+        src: "{{ item }}"
+        dest: "{{ pvi_defs_folder }}/{{ item | basename }}"
+        state: link
+      with_fileglob:
+        - "{{ ibek_support_folder }}/*.pvi.device.yaml"
+
+    - name: Link protocol files for {{ module }}
+      ansible.builtin.file:
+        src: "{{ item }}"
+        dest: "{{ protocol_folder }}/{{ item | basename }}"
+        state: link
+      with_fileglob:
+        - "{{ ibek_support_folder }}/db/*.proto"
+        - "{{ ibek_support_folder }}/db/*.protocol"

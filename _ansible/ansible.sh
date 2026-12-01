@@ -17,7 +17,7 @@ args=${@:$OPTIND+1:20}
 if [[ -z $module_name ]]; then
     echo "Usage: $(basename $0) module/all/ioc [-v version] [-h] [arguments]"
     echo "  where:"
-    echo "    module is support module to install or 'ioc' or 'all'"
+    echo "    module is support module or runtime pattern to install or 'ioc' or 'all'"
     echo "    version is an optional version override for the module"
     echo "    arguments are passed to the ansible-playbook command"
     exit 1

@@ -11,4 +11,11 @@
 - name: Run the support role with correct vars for {{ module }}
   ansible.builtin.include_role:
     name: support
+  when: not is_pattern
+  tags: [always]
+
+- name: Run the pattern role for {{ module }}
+  ansible.builtin.include_role:
+    name: pattern
+  when: is_pattern
   tags: [always]
