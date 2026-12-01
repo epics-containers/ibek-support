@@ -28,7 +28,15 @@
     - name: PB - Support module build
       ansible.builtin.include_role:
         name: support
-      when: single
+      when: single and not is_pattern
+      tags: [always]
+
+    - name: PB - Runtime pattern links
+      ansible.builtin.include_role:
+        name: pattern
+      vars:
+        module: "{{ module_name }}"
+      when: single and is_pattern
       tags: [always]
 
     - name: Ioc build
