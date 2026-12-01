@@ -102,9 +102,6 @@ groups:
       - snmp
       - ether_ip
       - FINS
-      - digitelMpc
-      - mks937a
-      - mks937b
       - oxCryo
       - rgamv2
       - terminalserver
