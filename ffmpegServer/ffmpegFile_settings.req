@@ -1,0 +1,5 @@
+# ffmpegFile.template includes NDFile.template and NDPluginBase.template, as
+# ADCore's file plugins do. WIDTH and HEIGHT are the frame size DLS saved.
+file "NDPluginFile_settings.req", P=$(P), R=$(R)
+$(P)$(R)WIDTH
+$(P)$(R)HEIGHT

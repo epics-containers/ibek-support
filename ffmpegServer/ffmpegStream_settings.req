@@ -1,0 +1,13 @@
+# The records of ffmpegStream.template that carry info(autosaveFields, "VAL").
+# ffmpegServer ships only ffmpegServer_settings.req, which matches no template.
+file "NDPluginBase_settings.req", P=$(P), R=$(R)
+$(P)$(R)QUALITY
+$(P)$(R)MAXW
+$(P)$(R)MAXH
+$(P)$(R)FALSE_COL
+$(P)$(R)ALWAYS_ON
+$(P)$(R)GX
+$(P)$(R)GY
+$(P)$(R)GRID
+$(P)$(R)GCOL
+$(P)$(R)GS
