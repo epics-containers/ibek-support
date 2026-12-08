@@ -55,7 +55,9 @@ entity_models:
       SHAMROCKID:
         type: int
         description: |-
-          shamrockID The index number of the Shamrock spectrograph, if installed.
+          Index of the Shamrock spectrograph whose wavelength calibration this
+          camera reads, 0 for the first one. Ignored if there is no Shamrock.
+          The spectrograph itself is driven by a separate ADAndor.shamrock entity.
         default: 0
       BUFFERS:
         type: int
@@ -138,3 +140,76 @@ entity_models:
       - value: |
           # andorCCDConfig(portName, installPath, cameraSerial, shamrockID, maxBuffers, maxMemory, priority, stackSize)
           andorCCDConfig("{{PORT}}", "{{INSTALLPATH}}", {{CAMERASERIAL}}, {{SHAMROCKID}}, {{BUFFERS}}, {{MEMORY}}, {{PRIORITY}}, {{STACKSIZE}})
+
+  - name: shamrock
+    description: |-
+      Creates an asyn port driver for an Andor Shamrock spectrograph.
+      Add one alongside the andorCCD of the camera attached to the spectrograph,
+      and give that andorCCD the same SHAMROCKID so it reads the wavelength
+      calibration. Uses a prefix of its own (upstream example: R=sham1:).
+    parameters:
+      P:
+        type: str
+        description: |-
+          Device Prefix
+      R:
+        type: str
+        description: |-
+          Device Suffix
+      PORT:
+        type: id
+        description: |-
+          Port name for the spectrograph
+      SHAMROCKID:
+        type: int
+        description: |-
+          Index of the Shamrock spectrograph, 0 for the first one in the system
+        default: 0
+      INIPATH:
+        type: str
+        description: |-
+          Path to the Shamrock configuration (.ini) file, empty if there is none
+        default: ""
+      PIXELS:
+        type: int
+        description: |-
+          Number of elements in the wavelength calibration waveform: the
+          horizontal pixel count of the attached camera's sensor
+      TIMEOUT:
+        type: int
+        description: |-
+          Timeout
+        default: 1
+      PRIORITY:
+        type: int
+        description: |-
+          The thread priority for the asyn port driver thread
+        default: 0
+      STACKSIZE:
+        type: int
+        description: |-
+          The stack size for the asyn port driver thread
+        default: 0
+
+    databases:
+
+      - file: $(ADANDOR)/db/shamrock.template
+        args:
+          P:
+          R:
+          PORT:
+          TIMEOUT:
+          PIXELS:
+
+    pvi:
+      yaml_path: shamrock.pvi.device.yaml
+      pv: true
+      pv_prefix: $(P)$(R)
+      ui_macros:
+        P:
+        R:
+
+    pre_init:
+      - value: |
+          # shamrockConfig(portName, shamrockId, iniPath, priority, stackSize)
+          shamrockConfig("{{PORT}}", {{SHAMROCKID}}, "{{INIPATH}}", {{PRIORITY}}, {{STACKSIZE}})
