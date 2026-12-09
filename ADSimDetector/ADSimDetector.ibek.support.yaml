@@ -4,8 +4,7 @@ module: ADSimDetector
 
 entity_models:
   - name: simDetector
-    description: |-
-      Creates a simulation detector
+    description: Creates a simulation detector
     parameters:
       P:
         type: str
@@ -17,12 +16,12 @@ entity_models:
         type: id
         description: Port name for the detector
       TIMEOUT:
-        type: int
+        type: str
+        default: "1"
         description: Timeout
-        default: 1
       ADDR:
-        type: int
-        default: 0
+        type: str
+        default: "0"
         description: Asyn Port address
       WIDTH:
         type: int
@@ -34,40 +33,22 @@ entity_models:
         description: Image Height
       DATATYPE:
         type: int
-        description: Datatype
         default: 1
+        description: Datatype
       BUFFERS:
         type: int
-        description: Maximum number of NDArray buffers to be created for plugin callbacks
         default: 50
+        description: Maximum number of NDArray buffers for plugin callbacks
       MEMORY:
         type: int
-        description: Max memory to allocate, should be maxw*maxh*nbuffer for driver and all attached plugins
         default: 0
+        description: Max memory to allocate (0 = unlimited)
 
-      ATTRIBUTES_FILE:
-        type: str
-        description: |-
-          NDAttributes XML to attach to each NDArray. Preferred: the XML itself,
-          inline. Alternative: a file name in the IOC instance's config folder,
-          or an absolute path. XMLSIZE grows to fit either. Empty sets nothing.
-          See ADCore.NDAttributesConfig.
-        default: ""
-
-      ATTRIBUTES_MACROS:
-        type: str
-        description: |-
-          Macro substitutions for the NDAttributes XML, e.g. "P=BL01T-EA-DET-01:,R=CAM:".
-          At most 255 bytes. Empty sets nothing. See ADCore.NDAttributesConfig.
-        default: ""
-
-      XMLSIZE:
-        type: int
-        description: |-
-          Number of bytes in the NDAttributesFile waveform record. Grown
-          automatically to fit ATTRIBUTES_FILE (the inline XML or the resolved
-          path, in UTF-8, plus a NUL); a larger value given here wins.
-        default: 256
+    post_init:
+      - type: text
+        value: |
+          # THIS IOC WAS GENERATED AS PART OF AN epics-container TUTORIAL
+          # SEE https://epics-containers.github.io/main/tutorials/generic_ioc.html
 
     pre_init:
       - type: text
@@ -75,17 +56,9 @@ entity_models:
           # simDetectorConfig(portName, maxSizeX, maxSizeY, dataType, maxBuffers, maxMemory)
           simDetectorConfig("{{PORT}}", {{WIDTH}}, {{HEIGHT}}, {{DATATYPE}}, {{BUFFERS}}, {{MEMORY}})
 
-    sub_entities:
-      - type: ADCore.NDAttributesConfig
-        P: "{{ P }}"
-        R: "{{ R }}"
-        ATTRIBUTES_FILE: "{{ ATTRIBUTES_FILE }}"
-        ATTRIBUTES_MACROS: "{{ ATTRIBUTES_MACROS }}"
-
     databases:
-      - file: $(ADSIMDETECTOR)/db/simDetector.template
+      - file: simDetector.template
         args:
-          XMLSIZE: "{{ [XMLSIZE, ((ATTRIBUTES_FILE.split() | join(' ')) if '<Attributes>' in ATTRIBUTES_FILE else (ATTRIBUTES_FILE | trim) if (ATTRIBUTES_FILE | trim).startswith('/') or not (ATTRIBUTES_FILE | trim) else '/epics/ioc/config/' ~ (ATTRIBUTES_FILE | trim)).encode('utf-8') | length + 1] | max }}"
           P:
           R:
           PORT:
