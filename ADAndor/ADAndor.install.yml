@@ -6,6 +6,7 @@ organization: http://github.com/areaDetector
 
 dbds:
   - andorCCDSupport.dbd
+  - shamrockSupport.dbd # shamrockConfig, built in with WITH_SHAMROCK=YES below
 
 libs:
   - andor
