@@ -904,8 +904,8 @@ entity_models:
           epicsEnvSet "EPICS_DB_INCLUDE_PATH", "$(ADCORE)/db"
 
       - value: |
-          # NDAttrConfigure(portName, queueSize, blockingCallbacks,
-          NDAttrConfigure("{{PORT}}", {{QUEUE}}, {{BLOCK}},
+          # NDAttrConfigure(portName, queueSize, blockingCallbacks, NDArrayPort, NDArrayAddr, maxAttributes, maxBuffers, maxMemory)
+          NDAttrConfigure("{{PORT}}", {{QUEUE}}, {{BLOCK}}, "{{NDARRAY_PORT}}", {{NDARRAY_ADDR}}, {{MAX_ATTRIBUTES}}, 0, 0)
           # NDTimeSeriesConfigure(portName, queueSize, blockingCallbacks, NDArrayPort, NDArrayAddr, maxSignals)
           NDTimeSeriesConfigure("{{PORT}}_TS", {{QUEUE}}, {{BLOCK}}, "{{PORT}}", 1, {{MAX_ATTRIBUTES}})
           # Load time series records
